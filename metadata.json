@@ -1,0 +1,6 @@
+{
+  "name": "Deep Seam",
+  "description": "A 16-bit retro pixel art 2D side-scrolling mining game featuring a tracked drill rig, layered underground strata, randomly generated ore veins, and surface Fuel, Refinery, and Upgrade stations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
