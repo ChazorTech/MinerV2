@@ -29,6 +29,7 @@ const INITIAL_HUD: HudSnapshot = {
   upgrades: createInitialUpgrades(),
   consumables: { fuelCells: 0, teleporters: 0, dynamite: 0 },
   muted: false,
+  volume: 0.75,
   hasSavedGame: false,
   totalOresSold: 0,
   seed: 0,
@@ -78,6 +79,7 @@ export default function App() {
       <HudBar
         hud={hud}
         onToggleMute={() => engineRef.current?.toggleMute()}
+        onChangeVolume={(volume) => engineRef.current?.setVolume(volume)}
         onTogglePause={() => engineRef.current?.togglePause()}
         onUseFuelCell={() => engineRef.current?.useFuelCell()}
         onUseTeleporter={() => engineRef.current?.useTeleporter()}

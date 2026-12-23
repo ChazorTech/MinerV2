@@ -1,9 +1,11 @@
-import { Pause, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Pause, Volume1, Volume2, VolumeX } from 'lucide-react';
 import type { HudSnapshot } from '../game/types';
 
 interface HudBarProps {
   hud: HudSnapshot;
   onToggleMute: () => void;
+  onChangeVolume: (volume: number) => void;
   onTogglePause: () => void;
   onUseFuelCell: () => void;
   onUseTeleporter: () => void;
@@ -13,11 +15,24 @@ interface HudBarProps {
 export function HudBar({
   hud,
   onToggleMute,
+  onChangeVolume,
   onTogglePause,
   onUseFuelCell,
   onUseTeleporter,
   onPlaceDynamite,
 }: HudBarProps) {
+  const [volumeHover, setVolumeHover] = useState(false);
+  const [isDraggingVolume, setIsDraggingVolume] = useState(false);
+
+  useEffect(() => {
+    if (!isDraggingVolume) return;
+    const handlePointerUp = () => setIsDraggingVolume(false);
+    window.addEventListener('pointerup', handlePointerUp);
+    return () => window.removeEventListener('pointerup', handlePointerUp);
+  }, [isDraggingVolume]);
+
+  const showVolumePopover = volumeHover || isDraggingVolume;
+  const volumePercent = hud.muted ? 0 : Math.round(hud.volume * 100);
   const fuelPct = hud.maxFuel > 0 ? Math.max(0, Math.min(100, (hud.fuel / hud.maxFuel) * 100)) : 0;
   const cargoPct =
     hud.cargoMax > 0 ? Math.max(0, Math.min(100, (hud.cargoUsed / hud.cargoMax) * 100)) : 0;
@@ -40,7 +55,7 @@ export function HudBar({
       : `Layer ${hud.currentLayerIndex} · ${hud.currentLayerName} (${hud.currentLayerSlowdown.toFixed(1)}x)`;
 
   return (
-    <header className="w-full bg-[#161C28] border-b-2 border-[#2D384D] px-4 py-2.5 flex items-center justify-between gap-4 shrink-0 select-none">
+    <header className="relative z-30 w-full bg-[#161C28] border-b-2 border-[#2D384D] px-4 py-2.5 flex items-center justify-between gap-4 shrink-0 select-none">
       {/* Left: Brand & Cash + Depth */}
       <div className="flex items-center gap-5 min-w-0">
         <span
@@ -152,15 +167,56 @@ export function HudBar({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={onToggleMute}
-          aria-label={hud.muted ? 'Unmute audio' : 'Mute audio'}
-          title={hud.muted ? 'Unmute audio (M)' : 'Mute audio (M)'}
-          className="pixel-btn p-2 bg-[#232C3D] hover:bg-[#2F3B52] text-slate-200 cursor-pointer shrink-0"
+        {/* Volume Button with Hover Slider Popover */}
+        <div
+          className="relative flex items-center shrink-0"
+          onMouseEnter={() => setVolumeHover(true)}
+          onMouseLeave={() => setVolumeHover(false)}
         >
-          {hud.muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4" />}
-        </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              onToggleMute();
+              e.currentTarget.blur();
+            }}
+            aria-label={hud.muted ? 'Unmute audio' : 'Mute audio'}
+            title={hud.muted ? 'Unmute audio (M)' : `Volume ${volumePercent}% · Click to mute (M)`}
+            className="pixel-btn p-2 bg-[#232C3D] hover:bg-[#2F3B52] text-slate-200 cursor-pointer shrink-0"
+          >
+            {hud.muted || volumePercent === 0 ? (
+              <VolumeX className="w-4 h-4 text-slate-400" />
+            ) : volumePercent < 50 ? (
+              <Volume1 className="w-4 h-4 text-amber-300" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-amber-300" />
+            )}
+          </button>
+
+          {showVolumePopover && (
+            <div className="absolute right-0 top-full pt-2 z-50">
+              <div className="pixel-panel px-3 py-2.5 w-44 flex flex-col gap-2 bg-[#161C28]">
+                <div className="flex items-center justify-between text-[11px] leading-none">
+                  <span className="text-slate-400 font-medium">Volume</span>
+                  <span className="font-mono tabular-nums font-bold text-amber-300">
+                    {volumePercent === 0 ? 'MUTE' : `${volumePercent}%`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={volumePercent}
+                  aria-label="Master volume"
+                  onPointerDown={() => setIsDraggingVolume(true)}
+                  onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
+                  onPointerUp={(e) => e.currentTarget.blur()}
+                  className="w-full h-2 bg-[#0E131D] accent-amber-400 cursor-pointer"
+                />
+              </div>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"

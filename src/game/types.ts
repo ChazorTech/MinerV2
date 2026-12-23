@@ -196,6 +196,7 @@ export interface HudSnapshot {
   upgrades: UpgradeLevels;
   consumables: Consumables;
   muted: boolean;
+  volume: number;
   hasSavedGame: boolean;
   totalOresSold: number;
   seed: number;

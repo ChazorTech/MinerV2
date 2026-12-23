@@ -1,6 +1,9 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
+// Allow the 16-bit game soundtrack to auto-play immediately when launching the desktop app
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 function createMainWindow() {
   const win = new BrowserWindow({
     width: 1280,

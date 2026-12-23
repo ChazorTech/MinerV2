@@ -137,6 +137,7 @@ export class MiningGameEngine {
     window.addEventListener('keyup', this.keyUpHandler);
     window.addEventListener('blur', this.blurHandler);
 
+    this.audio.startMusic();
     this.emitHud();
   }
 
@@ -200,6 +201,7 @@ export class MiningGameEngine {
     window.removeEventListener('keydown', this.keyDownHandler);
     window.removeEventListener('keyup', this.keyUpHandler);
     window.removeEventListener('blur', this.blurHandler);
+    this.audio.destroy();
   }
 
   public resize(width: number, height: number): void {
@@ -369,6 +371,11 @@ export class MiningGameEngine {
 
   public toggleMute(): void {
     this.audio.toggleMute();
+    this.emitHud();
+  }
+
+  public setVolume(volume: number): void {
+    this.audio.setVolume(volume);
     this.emitHud();
   }
 
@@ -1565,6 +1572,7 @@ export class MiningGameEngine {
       upgrades: { ...this.upgrades },
       consumables: { ...this.consumables },
       muted: this.audio.isMuted(),
+      volume: this.audio.getVolume(),
       hasSavedGame: hasSavedWorld(),
       totalOresSold: this.totalOresSold,
       seed: this.seed,
