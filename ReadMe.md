@@ -42,14 +42,14 @@ Back at the surface outpost, refuel and put your earnings toward better gear:
 | --- | --- |
 | Drive and drill sideways | `A` / `D` or `←` / `→` |
 | Drill down | `S` or `↓` |
-| Thrust upward | `W` or `↑` |
+| Thrust upward | `Space` or `↑` (hold) |
 | Place dynamite | `B` |
 
 ### Gear, Outpost & System
 | Action | Keys |
 | --- | --- |
-| Open a nearby shop | `E` or `Space` |
-| Use a fuel cell | `F` |
+| Open a nearby shop | `E` or `F` |
+| Use a fuel cell | `R` |
 | Use a teleporter | `T` |
 | Pause, resume, or close a shop | `Esc` or `P` |
 | Toggle sound | `M` |

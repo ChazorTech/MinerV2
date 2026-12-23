@@ -1,3 +1,4 @@
+import { drawValley } from './valley';
 import { RetroAudioEngine } from './audio';
 import {
   BASE_DIG_DURATION_SEC,
@@ -318,7 +319,7 @@ export class MiningGameEngine {
     clearSavedGame();
     this.resetWorldState(generateRandomSeed(), true);
     this.gameState = 'PLAYING';
-    this.showBanner('Drive A/D/S into earth to dig · W fires thrusters');
+    this.showBanner('Drive A/D/S into earth to dig · Hold Space to thrust upward');
     this.emitHud();
   }
 
@@ -593,7 +594,7 @@ export class MiningGameEngine {
   private handleKeyDown(e: KeyboardEvent): void {
     const code = e.code;
     if (
-      code === 'KeyW' ||
+      code === 'KeyR' ||
       code === 'KeyA' ||
       code === 'KeyS' ||
       code === 'KeyD' ||
@@ -621,11 +622,11 @@ export class MiningGameEngine {
     }
 
     if (this.gameState === 'PLAYING' && !e.repeat) {
-      if ((code === 'KeyE' || code === 'Space') && this.nearbyStation) {
+      if ((code === 'KeyE' || code === 'KeyF') && this.nearbyStation) {
         this.openStation(this.nearbyStation);
         return;
       }
-      if (code === 'KeyF') {
+      if (code === 'KeyR') {
         this.useFuelCell();
         return;
       }
@@ -655,7 +656,7 @@ export class MiningGameEngine {
   }
 
   private isUpPressed(): boolean {
-    return this.keys.has('KeyW') || this.keys.has('ArrowUp');
+    return this.keys.has('Space') || this.keys.has('ArrowUp');
   }
 
   private isDownPressed(): boolean {
@@ -1231,7 +1232,7 @@ export class MiningGameEngine {
       }
     }
 
-    // Thruster upward lift on W (only while fuel > 0 or on surface)
+    // Thruster upward lift on Space or Up Arrow (only while fuel > 0 or on surface)
     this.rig.thrusting = false;
     if (up && hasFuel) {
       const thrustAccel = GRAVITY + 290 * thrusterMult;
@@ -1599,15 +1600,7 @@ export class MiningGameEngine {
     ctx.fillRect(0, 0, w, h);
 
     if (surfaceScreenY > 0) {
-      const skyHeight = Math.min(h, surfaceScreenY + 4);
-      const grad = ctx.createLinearGradient(0, Math.max(-240, surfaceScreenY - 340), 0, surfaceScreenY);
-      grad.addColorStop(0, '#36658A');
-      grad.addColorStop(0.55, '#6BA0BE');
-      grad.addColorStop(1, '#B8D8E3');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, skyHeight);
-
-      this.renderParallaxSurfaceSky(ctx, w, surfaceScreenY, camX);
+      drawValley(ctx,w,surfaceScreenY,camX,this.worldTime);
     }
 
     // 2. Visible Tile Range
@@ -1757,8 +1750,8 @@ export class MiningGameEngine {
         if (this.gameState === 'PLAYING' && this.nearbyStation === station.id) {
           const promptX = drawX + drawW / 2;
           const promptY = drawY - 14 + Math.sin(this.worldTime * 6) * 2;
-          const label = `PRESS E · ${station.name.toUpperCase()}`;
-          ctx.font = '700 11px "Silkscreen", monospace';
+          const label = `PRESS E / F · ${station.name.toUpperCase()}`;
+          ctx.font = '700 11px "Pixelify Sans", sans-serif';
           const textW = ctx.measureText(label).width;
           const boxW = textW + 18;
           ctx.fillStyle = '#121722';
@@ -1821,7 +1814,7 @@ export class MiningGameEngine {
     }
 
     // 8. Floating Pixel Readouts (+1 Gold, +$240, CARGO FULL)
-    ctx.font = '700 11px "Silkscreen", monospace';
+    ctx.font = '700 11px "Pixelify Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const ft of this.floatingTexts) {
@@ -1837,63 +1830,4 @@ export class MiningGameEngine {
     ctx.globalAlpha = 1;
   }
 
-  private renderParallaxSurfaceSky(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    surfaceScreenY: number,
-    camX: number
-  ): void {
-    // Pixel sun
-    const sunX = Math.round(w * 0.82 - camX * 0.025);
-    const sunY = Math.round(surfaceScreenY - 210);
-    ctx.fillStyle = '#FEF9C3';
-    ctx.fillRect(sunX, sunY, 28, 28);
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.3)';
-    ctx.fillRect(sunX - 6, sunY - 6, 40, 40);
-
-    // Slow drifting 16-bit blocky clouds (positive modulo wrap across wide worlds)
-    ctx.fillStyle = 'rgba(241, 245, 249, 0.82)';
-    const cloudSpan = w + 260;
-    const cloudDrift = (this.worldTime * 8) % cloudSpan;
-    for (let i = 0; i < 6; i++) {
-      const rawX = i * 280 + cloudDrift - camX * 0.12;
-      const cx = Math.round((((rawX % cloudSpan) + cloudSpan) % cloudSpan) - 120);
-      const cy = Math.round(surfaceScreenY - 195 + (i % 3) * 32);
-      ctx.fillRect(cx, cy, 48, 12);
-      ctx.fillRect(cx + 10, cy - 8, 28, 8);
-      ctx.fillRect(cx - 8, cy + 4, 64, 8);
-    }
-
-    // Far mountain silhouette (parallax 0.18x)
-    ctx.fillStyle = '#4B6982';
-    const farOffset = -(camX * 0.18) % 240;
-    for (let x = farOffset - 240; x < w + 240; x += 240) {
-      this.drawPixelMountain(ctx, Math.round(x), surfaceScreenY, 240, 118);
-    }
-
-    // Mid foothill ridge (parallax 0.35x)
-    ctx.fillStyle = '#3A5368';
-    const midOffset = -(camX * 0.35) % 180;
-    for (let x = midOffset - 180; x < w + 180; x += 180) {
-      this.drawPixelMountain(ctx, Math.round(x + 40), surfaceScreenY, 180, 68);
-    }
-  }
-
-  private drawPixelMountain(
-    ctx: CanvasRenderingContext2D,
-    baseX: number,
-    baseY: number,
-    width: number,
-    height: number
-  ): void {
-    const steps = 12;
-    const stepH = Math.ceil(height / steps);
-    for (let i = 0; i < steps; i++) {
-      const frac = i / steps;
-      const sliceW = Math.round(width * (1 - frac * 0.92));
-      const sliceX = Math.round(baseX + (width - sliceW) / 2);
-      const sliceY = Math.round(baseY - (i + 1) * stepH);
-      ctx.fillRect(sliceX, sliceY, sliceW, stepH + 1);
-    }
-  }
 }

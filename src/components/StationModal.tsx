@@ -375,7 +375,7 @@ function RigWorkshopBody({
             <div>
               <div className="text-sm font-semibold text-slate-100">Reserve Fuel Cell</div>
               <div className="text-xs text-slate-400">
-                Restores +{FUEL_CELL_AMOUNT}L underground (Key F) · Owned: {hud.consumables.fuelCells}
+                Restores +{FUEL_CELL_AMOUNT}L underground (Key R) · Owned: {hud.consumables.fuelCells}
               </div>
             </div>
             <button

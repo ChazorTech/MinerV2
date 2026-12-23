@@ -97,7 +97,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Clickable Surface Station Prompt (also triggered by E / Space) */}
+        {/* Clickable Surface Station Prompt (also triggered by E / F) */}
         {hud.gameState === 'PLAYING' && nearbyStationMeta && (
           <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
             <button
@@ -106,7 +106,7 @@ export default function App() {
               className="pixel-btn px-5 py-2.5 text-xs sm:text-sm font-bold bg-[#161C28] hover:bg-[#232D42] text-amber-300 border-amber-400/70 whitespace-nowrap cursor-pointer shadow-xl"
               style={{ fontFamily: 'var(--font-pixel)' }}
             >
-              Open {nearbyStationMeta.name} (E)
+              Open {nearbyStationMeta.name} (E / F)
             </button>
           </div>
         )}
@@ -114,11 +114,11 @@ export default function App() {
         {/* Compact Bottom-Right Controls Reminder while Driving */}
         {hud.gameState === 'PLAYING' && !nearbyStationMeta && (
           <div className="pointer-events-none hidden sm:flex items-center gap-3 absolute bottom-3 right-4 z-10 px-3 py-1.5 bg-[#121722]/80 border border-[#2B3548] text-[11px] text-slate-400">
-            <span>WASD Move & Dig</span>
+            <span>A / S / D Move & Dig</span>
             <span aria-hidden="true">·</span>
-            <span>W Thrust</span>
+            <span>Space / ↑ Thrust</span>
             <span aria-hidden="true">·</span>
-            <span>E Station</span>
+            <span>E / F Station</span>
             <span aria-hidden="true">·</span>
             <span>Esc Menu</span>
           </div>

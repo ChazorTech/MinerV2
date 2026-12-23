@@ -20,7 +20,7 @@ export function TitleOverlay({ hasSavedGame, onStartNew, onContinue }: TitleOver
       <div className="pixel-panel w-full max-w-xl p-7 sm:p-8 text-center space-y-6">
         <div className="space-y-2">
           <h1
-            className="text-3xl sm:text-4xl font-bold tracking-tight text-amber-400"
+            className="text-3xl sm:text-4xl font-bold uppercase tracking-wider text-amber-400"
             style={{ fontFamily: 'var(--font-pixel)', textWrap: 'balance' }}
           >
             Deep Seam
@@ -42,11 +42,11 @@ export function TitleOverlay({ hasSavedGame, onStartNew, onContinue }: TitleOver
             <div className="text-xs text-slate-400 mt-0.5">Drill straight down</div>
           </div>
           <div>
-            <div className="font-mono text-xs font-bold text-amber-300">W</div>
-            <div className="text-xs text-slate-400 mt-0.5">Fire climb thrusters</div>
+            <div className="font-mono text-xs font-bold text-amber-300">Space / ↑</div>
+            <div className="text-xs text-slate-400 mt-0.5">Hold to thrust upward</div>
           </div>
           <div>
-            <div className="font-mono text-xs font-bold text-amber-300">E / Space</div>
+            <div className="font-mono text-xs font-bold text-amber-300">E / F</div>
             <div className="text-xs text-slate-400 mt-0.5">Enter surface station</div>
           </div>
         </div>
@@ -71,7 +71,8 @@ export function TitleOverlay({ hasSavedGame, onStartNew, onContinue }: TitleOver
               <button
                 type="button"
                 onClick={onStartNew}
-                className="pixel-btn w-full sm:w-auto px-6 py-3 text-sm font-semibold bg-[#253045] hover:bg-[#31405C] text-slate-100 whitespace-nowrap cursor-pointer"
+                className="pixel-btn w-full sm:w-auto px-6 py-3 text-sm font-medium bg-[#253045] hover:bg-[#31405C] text-slate-100 whitespace-nowrap cursor-pointer"
+                style={{ fontFamily: 'var(--font-pixel)' }}
               >
                 New Random World
               </button>
@@ -202,10 +203,11 @@ export function PauseOverlay({ hud, onResume, onNewWorld }: PauseOverlayProps) {
 
           {/* Controls quick reminder */}
           <div className="text-xs text-slate-400 flex flex-wrap gap-x-5 gap-y-1">
-            <span>WASD / Arrows: Move & Drill</span>
-            <span>E / Space: Open Station</span>
+            <span>A / S / D or ← ↓ →: Move & Drill</span>
+            <span>Space / ↑: Thrust Up</span>
+            <span>E / F: Open Station</span>
             <span>B: Dynamite</span>
-            <span>F: Fuel Cell</span>
+            <span>R: Fuel Cell</span>
             <span>T: Teleporter</span>
             <span>M: Mute</span>
             <span>Esc: Menu</span>

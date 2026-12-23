@@ -139,9 +139,9 @@ export function HudBar({
             type="button"
             onClick={onUseFuelCell}
             className="pixel-btn px-2.5 py-1.5 text-xs font-mono tabular-nums font-bold bg-[#283347] hover:bg-[#33415A] text-amber-300 whitespace-nowrap shrink-0 cursor-pointer"
-            title="Use Reserve Fuel Cell (Press F)"
+            title="Use Reserve Fuel Cell (Press R)"
           >
-            [F] Fuel x{hud.consumables.fuelCells}
+            [R] Fuel x{hud.consumables.fuelCells}
           </button>
         )}
 
