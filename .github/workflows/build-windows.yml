@@ -10,12 +10,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: '24'
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm install
@@ -24,7 +25,7 @@ jobs:
         run: npm run build:win
 
       - name: Upload Windows .exe artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Deep-Seam-Windows-Exe
           path: |
